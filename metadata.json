@@ -1,0 +1,8 @@
+{
+  "name": "School_001 Manager",
+  "description": "A comprehensive school management system designed to streamline academic operations, track student performance, and leverage AI for educational insights.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
