@@ -35,7 +35,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     { type: ViewType.SETTINGS, icon: 'fa-sliders', label: t.settings },
   ];
 
-  const EDU_SMART_URL = "https://aistudio.google.com/app/apps/drive/1J5mU5K0GYQkjSHW0Q2ctEGtz6gWeL5Kn?showAssistant=true&showPreview=true&resourceKey=";
+  const EDU_SMART_URL = "https://aistudio.google.com/app/apps/drive/1KvwDek0KMY2YJOiaSSAsxOv3PrglWmG7?showPreview=true&showAssistant=true";
 
   return (
     <aside className={`

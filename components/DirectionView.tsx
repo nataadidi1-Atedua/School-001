@@ -4,6 +4,7 @@ import { Student, School } from '../types';
 
 interface DirectionViewProps {
   students: Student[];
+  schools: School[];
   currentSchool: School;
   onUpdateSchool: (school: School) => void;
   onAddSchool: (school: School) => void;
@@ -17,6 +18,7 @@ interface AgendaItem {
 
 const DirectionView: React.FC<DirectionViewProps> = ({ 
   students, 
+  schools,
   currentSchool, 
   onUpdateSchool, 
   onAddSchool 
@@ -33,12 +35,13 @@ const DirectionView: React.FC<DirectionViewProps> = ({
   // School Management States
   const [isAddSchoolModalOpen, setIsAddSchoolModalOpen] = useState(false);
   const [isEditSchoolModalOpen, setIsEditSchoolModalOpen] = useState(false);
+  const [selectedSchoolId, setSelectedSchoolId] = useState<string | null>(null);
   const [schoolForm, setSchoolForm] = useState({ name: '', location: '', type: '' });
 
   // Submenu states
-  const [activeMenu, setActiveMenu] = useState<'director' | 'pedagogical' | null>(null);
+  const [activeMenu, setActiveMenu] = useState<'director' | 'pedagogical' | 'institutional' | null>(null);
 
-  const EDU_SMART_URL = "https://aistudio.google.com/app/apps/drive/1J5mU5K0GYQkjSHW0Q2ctEGtz6gWeL5Kn?showAssistant=true&showPreview=true&resourceKey=";
+  const EDU_SMART_URL = "https://aistudio.google.com/app/apps/drive/1KvwDek0KMY2YJOiaSSAsxOv3PrglWmG7?showPreview=true&showAssistant=true";
 
   const handleAddEvent = (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,20 +67,24 @@ const DirectionView: React.FC<DirectionViewProps> = ({
 
   const handleSaveEditSchool = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedSchoolId) return;
+    
     onUpdateSchool({
-      ...currentSchool,
+      id: selectedSchoolId,
       name: schoolForm.name,
       location: schoolForm.location,
       type: schoolForm.type
     });
     setIsEditSchoolModalOpen(false);
+    setSelectedSchoolId(null);
   };
 
-  const openEditModal = () => {
+  const openEditModal = (school: School) => {
+    setSelectedSchoolId(school.id);
     setSchoolForm({
-      name: currentSchool.name,
-      location: currentSchool.location,
-      type: currentSchool.type
+      name: school.name,
+      location: school.location,
+      type: school.type
     });
     setIsEditSchoolModalOpen(true);
   };
@@ -104,7 +111,7 @@ const DirectionView: React.FC<DirectionViewProps> = ({
       color: "bg-amber-500",
       actions: [
         { label: "Nova Unidade Escolar", icon: "fa-school-flag", color: "text-amber-600", onClick: openAddModal },
-        { label: "Editar Dados Escola", icon: "fa-pen-to-square", color: "text-slate-600", onClick: openEditModal },
+        { label: "Editar Dados Escola", icon: "fa-pen-to-square", color: "text-slate-600", onClick: () => setActiveMenu('institutional') },
         { label: "Estatutos & Normas", icon: "fa-gavel", color: "text-amber-700", onClick: () => {} },
         { label: "Parcerias Académicas", icon: "fa-handshake", color: "text-amber-500", onClick: () => {} },
       ]
@@ -128,20 +135,10 @@ const DirectionView: React.FC<DirectionViewProps> = ({
         { label: "Observação de Aulas", icon: "fa-eye", color: "text-emerald-500", onClick: () => {} },
         { label: "Bolsas de Estudo", icon: "fa-graduation-cap", color: "text-emerald-800", onClick: () => {} },
       ]
-    },
-    {
-      title: "Recursos & Finanças",
-      color: "bg-slate-500",
-      actions: [
-        { label: "Auditoria Financeira", icon: "fa-money-check-dollar", color: "text-slate-800", onClick: () => {} },
-        { label: "Inventário de Ativos", icon: "fa-boxes-stacked", color: "text-slate-600", onClick: () => {} },
-        { label: "Manutenção Geral", icon: "fa-screwdriver-wrench", color: "text-slate-500", onClick: () => {} },
-        { label: "Segurança Escolar", icon: "fa-video", color: "text-slate-700", onClick: () => {} },
-      ]
     }
   ];
 
-  // Categories for the Pedagogical Director (10 specific functions)
+  // Categories for the Pedagogical Director
   const pedagogicalCategories = [
     {
       title: "Gestão de Avaliação",
@@ -159,22 +156,6 @@ const DirectionView: React.FC<DirectionViewProps> = ({
         { label: "Registar Observação Aula", icon: "fa-magnifying-glass-chart", color: "text-emerald-700", onClick: () => {} },
         { label: "Validar Planos de Aula", icon: "fa-check-double", color: "text-emerald-600", onClick: () => {} },
         { label: "Formação Pedagógica", icon: "fa-chalkboard-user", color: "text-emerald-800", onClick: () => {} },
-      ]
-    },
-    {
-      title: "Conselhos & Reuniões",
-      color: "bg-emerald-600",
-      actions: [
-        { label: "Actas de Reunião", icon: "fa-file-signature", color: "text-emerald-900", onClick: () => {} },
-        { label: "Conselho Pedagógico", icon: "fa-users-gear", color: "text-emerald-700", onClick: () => {} },
-      ]
-    },
-    {
-      title: "Planificação Institucional",
-      color: "bg-emerald-300",
-      actions: [
-        { label: "Projectos Educativos", icon: "fa-seedling", color: "text-emerald-600", onClick: () => {} },
-        { label: "Revisão Curricular", icon: "fa-book-open-reader", color: "text-emerald-800", onClick: () => {} },
       ]
     }
   ];
@@ -195,7 +176,7 @@ const DirectionView: React.FC<DirectionViewProps> = ({
       </div>
 
       {/* Management Team Section */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative">
         <button 
           onClick={() => setActiveMenu(activeMenu === 'director' ? null : 'director')}
           className={`bg-white p-6 rounded-[32px] shadow-sm border text-left flex items-center gap-5 group transition-all duration-300 ${activeMenu === 'director' ? 'ring-4 ring-blue-500/10 border-blue-200' : 'hover:border-blue-500/30'}`}
@@ -209,7 +190,7 @@ const DirectionView: React.FC<DirectionViewProps> = ({
               <p className="text-lg font-black text-slate-800">Admin Central</p>
               <i className={`fa-solid fa-chevron-down text-xs text-slate-300 transition-transform duration-300 ${activeMenu === 'director' ? 'rotate-180 text-blue-500' : ''}`}></i>
             </div>
-            <p className="text-xs text-slate-400">Gestão administrativa, RH e financeira.</p>
+            <p className="text-xs text-slate-400">Gestão administrativa e RH.</p>
           </div>
         </button>
 
@@ -223,18 +204,35 @@ const DirectionView: React.FC<DirectionViewProps> = ({
           <div className="flex-1">
             <h4 className="text-[10px] font-black uppercase text-emerald-600 tracking-widest mb-1">Director(a) Pedagógico</h4>
             <div className="flex items-center justify-between">
-              <p className="text-lg font-black text-slate-800">Coordenação de Ensino</p>
+              <p className="text-lg font-black text-slate-800">Coordenação</p>
               <i className={`fa-solid fa-chevron-down text-xs text-slate-300 transition-transform duration-300 ${activeMenu === 'pedagogical' ? 'rotate-180 text-emerald-500' : ''}`}></i>
             </div>
-            <p className="text-xs text-slate-400">Gestão de alunos, reuniões e plano académico.</p>
+            <p className="text-xs text-slate-400">Gestão de ensino e alunos.</p>
+          </div>
+        </button>
+
+        <button 
+          onClick={() => setActiveMenu(activeMenu === 'institutional' ? null : 'institutional')}
+          className={`bg-white p-6 rounded-[32px] shadow-sm border text-left flex items-center gap-5 group transition-all duration-300 ${activeMenu === 'institutional' ? 'ring-4 ring-amber-500/10 border-amber-200' : 'hover:border-amber-500/30'}`}
+        >
+          <div className="w-16 h-16 rounded-2xl bg-amber-600 text-white flex items-center justify-center text-2xl shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
+            <i className="fa-solid fa-school-flag"></i>
+          </div>
+          <div className="flex-1">
+            <h4 className="text-[10px] font-black uppercase text-amber-600 tracking-widest mb-1">Institucional</h4>
+            <div className="flex items-center justify-between">
+              <p className="text-lg font-black text-slate-800">Gestão de Unidades</p>
+              <i className={`fa-solid fa-chevron-down text-xs text-slate-300 transition-transform duration-300 ${activeMenu === 'institutional' ? 'rotate-180 text-amber-500' : ''}`}></i>
+            </div>
+            <p className="text-xs text-slate-400">Gerir nomes e locais das escolas.</p>
           </div>
         </button>
 
         {/* Submenu Overlay for School Director */}
         {activeMenu === 'director' && (
           <div className="absolute top-full left-0 right-0 mt-4 z-20 animate-in fade-in slide-in-from-top-4 duration-500">
-            <div className="bg-white rounded-[40px] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border border-blue-50 p-8 md:p-12 overflow-hidden">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-8">
+            <div className="bg-white rounded-[40px] shadow-2xl border border-blue-50 p-8 overflow-hidden">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                 {directorCategories.map((category, catIdx) => (
                   <div key={catIdx} className="space-y-6">
                     <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
@@ -262,36 +260,62 @@ const DirectionView: React.FC<DirectionViewProps> = ({
           </div>
         )}
 
-        {/* Submenu Overlay for Pedagogical Director - 10 functional buttons */}
-        {activeMenu === 'pedagogical' && (
+        {/* Submenu Overlay for Institutional Management */}
+        {activeMenu === 'institutional' && (
           <div className="absolute top-full left-0 right-0 mt-4 z-20 animate-in fade-in slide-in-from-top-4 duration-500">
-            <div className="bg-white rounded-[40px] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border border-emerald-50 p-8 md:p-12 overflow-hidden">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-                {pedagogicalCategories.map((category, catIdx) => (
-                  <div key={catIdx} className="space-y-6">
-                    <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-                      <div className={`w-2 h-2 rounded-full ${category.color}`}></div>
-                      <h5 className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">{category.title}</h5>
-                    </div>
-                    <div className="space-y-3">
-                      {category.actions.map((action, actionIdx) => (
-                        <button 
-                          key={actionIdx} 
-                          onClick={action.onClick}
-                          className="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-all duration-300 group shadow-sm active:scale-95"
-                        >
-                          <div className={`w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-sm group-hover:bg-emerald-500 transition-colors ${action.color}`}>
-                            <i className={`fa-solid ${action.icon} text-sm`}></i>
-                          </div>
-                          <span className="text-[9px] font-black uppercase tracking-wider text-left leading-tight">{action.label}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
+            <div className="bg-white rounded-[40px] shadow-2xl border border-amber-50 p-8 overflow-hidden">
+              <div className="flex justify-between items-center mb-6">
+                <div>
+                  <h3 className="text-xl font-black text-slate-800 tracking-tight">Gestão de Unidades Académicas</h3>
+                  <p className="text-xs text-slate-400">Permite editar os nomes e dados das escolas cadastradas no ambiente.</p>
+                </div>
+                <button 
+                  onClick={openAddModal}
+                  className="bg-amber-600 text-white px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl hover:bg-amber-700 transition-all active:scale-95"
+                >
+                  <i className="fa-solid fa-plus mr-2"></i> Nova Unidade
+                </button>
               </div>
-              <div className="mt-8 pt-6 border-t border-slate-50 text-center">
-                 <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest italic">Acesso exclusivo para registo e supervisão pedagógica.</p>
+
+              <div className="overflow-x-auto border rounded-3xl">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b text-slate-400 font-black uppercase tracking-widest">
+                    <tr>
+                      <th className="px-6 py-4">Nome da Escola</th>
+                      <th className="px-6 py-4">Localização</th>
+                      <th className="px-6 py-4">Tipo</th>
+                      <th className="px-6 py-4 text-right">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {schools.map(school => (
+                      <tr key={school.id} className="hover:bg-amber-50/30 transition-colors group">
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center font-bold">
+                              {school.name.charAt(0)}
+                            </div>
+                            <span className="font-bold text-slate-800">{school.name}</span>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 font-medium text-slate-500">{school.location}</td>
+                        <td className="px-6 py-4">
+                          <span className="px-2 py-1 bg-slate-100 text-slate-500 rounded-lg font-bold text-[9px] uppercase">
+                            {school.type}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          <button 
+                            onClick={() => openEditModal(school)}
+                            className="p-2.5 text-blue-600 hover:bg-blue-600 hover:text-white rounded-xl transition-all border border-blue-50"
+                          >
+                            <i className="fa-solid fa-pen-to-square"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>

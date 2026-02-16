@@ -58,6 +58,7 @@ const App: React.FC = () => {
         return (
           <DirectionView 
             students={filteredStudents} 
+            schools={schools}
             currentSchool={currentSchool} 
             onUpdateSchool={handleUpdateSchool}
             onAddSchool={handleAddSchool}
